@@ -18,7 +18,7 @@ ADD --checksum=sha256:ef8fcafb83fd40a7a88b4f21c84ea32b0873a8081144b592ac055ceb10
     https://huggingface.co/husseinelsaadi/aidetect-vit-b16/resolve/main/runC/checkpoints/best.pt \
     /app/backend/models/ai-image/runC/checkpoints/best.pt
 ADD --checksum=sha256:ab0b8cad7462a047ff4e2888cb4f11b1abe568d73ce07a2649a3f1541f73675f \
-    https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/60e8240691695b3c4b0e57f8470e4f96c1f1a069/model.safetensors \
+    https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/60e82406916921b823616bee33397baab38af3f0/model.safetensors \
     /app/backend/models/ai-image-siglip/model.safetensors
 RUN chmod 0444 /app/backend/models/gend-clip-l14.safetensors \
     /app/backend/models/ai-image/runC/checkpoints/best.pt \
