@@ -1,6 +1,6 @@
 # Verus: Deepfake Detection
 
-This project serves the VERUS website with two separate detectors. JPG, PNG, and WebP photos use a CLIP ViT-B/16 model trained on a balanced set of real and AI-generated images. MP4, WebM, and MOV videos keep the GenD face-swap model and analyze the largest face in up to eight sampled frames. Each detector has separately validated abstaining thresholds, so uncertain scores return `inconclusive`. Uploads are deleted after each response.
+This project serves the VERUS website with two separate pipelines. JPG, PNG, and WebP photos use a calibrated dual-model ensemble (CLIP ViT-B/16 + SigLIP, 0.60/0.40) to cover both modern diffusion generators and GAN/synthetic portraits. MP4, WebM, and MOV videos keep the GenD face-swap model and analyze the largest face in up to eight sampled frames. Each pipeline has separately validated abstaining thresholds, so uncertain or disagreeing scores return `inconclusive`. Uploads are deleted after each response.
 
 `frontend/` contains the website and images. `backend/` contains the API and model files. `tests/` contains API checks.
 
@@ -12,8 +12,9 @@ Python 3.12 is recommended. The pretrained GenD checkpoint is 1.22 GB and is del
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 curl -fL -o backend/models/gend-clip-l14.safetensors 'https://huggingface.co/yermandy/GenD_CLIP_L_14/resolve/891ce014a0308386c4d7d25b3dcf436a22db5504/model.safetensors'
-mkdir -p backend/models/ai-image/runC/checkpoints
+mkdir -p backend/models/ai-image/runC/checkpoints backend/models/ai-image-siglip
 curl -fL -o backend/models/ai-image/runC/checkpoints/best.pt 'https://huggingface.co/husseinelsaadi/aidetect-vit-b16/resolve/main/runC/checkpoints/best.pt'
+curl -fL -o backend/models/ai-image-siglip/model.safetensors 'https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/60e8240691695b3c4b0e57f8470e4f96c1f1a069/model.safetensors'
 .venv/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
@@ -21,7 +22,7 @@ For later runs, double-click `start.command` on macOS or run `./start.command` i
 
 Choose a file and press **Run detection**. The classification appears directly below the media preview as **LIKELY REAL**, **LIKELY FAKE**, or **INCONCLUSIVE**, alongside the fake signal score. These are model estimates, not proof of authenticity. The API is at `POST /api/analyze`, with multipart field `file`; API docs are at <http://127.0.0.1:8000/api/docs>. `GET /api/health` reports whether the detector can load and is ready.
 
-The GenD checkpoint SHA-256 is `d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833`. The photo checkpoint SHA-256 is `ef8fcafb83fd40a7a88b4f21c84ea32b0873a8081144b592ac055ceb1028680f`. The bundled YuNet model SHA-256 is `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`.
+The GenD checkpoint SHA-256 is `d76f0bdfd74a29fe1b1c1b84a80ac92486993e426878e8c7a3944281fbb96833`. The CLIP photo checkpoint SHA-256 is `ef8fcafb83fd40a7a88b4f21c84ea32b0873a8081144b592ac055ceb1028680f`. The SigLIP photo checkpoint SHA-256 is `ab0b8cad7462a047ff4e2888cb4f11b1abe568d73ce07a2649a3f1541f73675f`. The bundled YuNet model SHA-256 is `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`.
 
 ## Validate and calibrate
 
@@ -37,7 +38,7 @@ The photo checkpoint was trained by its author on about 195,000 balanced real an
 .venv/bin/python -m scripts.validate_photo calibrate evaluation/openfake_photo_scores.csv evaluation/openfake_photo_report.json backend/models/photo-thresholds.json
 ```
 
-The completed run selected conservative thresholds of **0.0622** and **0.9782**. On 200 held-out in-the-wild images, 113 results were correct, 81 were inconclusive, and 6 were wrong. Accuracy among the 119 conclusive results was **95.0%** and AUROC was **0.9325**. The one-sided 95% error bounds were **5.87%** for generated images called likely real and **8.62%** for real images called likely fake. The gate passed its 10% bound with at least 20% coverage per class. These results support the labels for similar still images; they do not prove authenticity or cover every future generator.
+The completed dual-model CPU run selected conservative thresholds of **0.0865** and **0.9555**. On 200 held-out in-the-wild Reddit images, 113 results were correct, 84 were inconclusive, and 3 were wrong. Accuracy among the 116 conclusive results was **97.4%** and AUROC was **0.9478**. The one-sided 95% error bounds were **4.36%** for generated images called likely real and **5.87%** for real images called likely fake. The gate passed its 10% bound with at least 20% coverage per class (41% real, 72% fake). These results support the labels for similar still images; they do not prove authenticity or cover every future generator.
 
 ### HiDF calibration and held-out validation
 

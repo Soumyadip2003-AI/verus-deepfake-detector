@@ -124,12 +124,19 @@ runButton.addEventListener('click', async () => {
     resultPanel.dataset.verdict = result.verdict || 'inconclusive';
     score.textContent = result.fake_score == null || !result.calibrated ? '—' : `${(result.fake_score * 100).toFixed(1)}%`;
     if (result.media_type === 'image') {
+      const hasSplit = typeof result.clip_score === 'number' && typeof result.siglip_score === 'number';
+      const splitNote = hasSplit
+        ? ` (CLIP ${(result.clip_score * 100).toFixed(1)}%, SigLIP ${(result.siglip_score * 100).toFixed(1)}%)`
+        : '';
+      const disagreed = hasSplit && Math.abs(result.clip_score - result.siglip_score) >= 0.5;
       const context = result.verdict === 'no_strong_signal'
         ? 'The score is in the likely-real range; this does not prove authenticity.'
         : result.verdict === 'likely_manipulated'
           ? 'The score is in the likely-fake range; this is evidence, not proof.'
-          : 'The score falls between the validated decision ranges.';
-      note.textContent = `A separate still-image model analyzed five crops of the photo. ${context} Screenshots, edits, low-resolution files, and new generators can still fool it.`;
+          : disagreed
+            ? 'The two detectors strongly disagreed (common on GAN faces or out-of-distribution images); do not treat this as verified real.'
+            : 'The score falls between the validated decision ranges.';
+      note.textContent = `A dual-model still-image detector analyzed the photo${splitNote}. ${context} Screenshots, edits, low-resolution files, and new generators can still fool it.`;
     } else if (result.frames_with_faces === 0) {
       note.textContent = 'No face was found in the sampled media. This model cannot assess content without a visible face.';
     } else {
