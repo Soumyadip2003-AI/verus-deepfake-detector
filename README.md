@@ -14,7 +14,7 @@ uv pip install --python .venv/bin/python -r requirements.txt
 curl -fL -o backend/models/gend-clip-l14.safetensors 'https://huggingface.co/yermandy/GenD_CLIP_L_14/resolve/891ce014a0308386c4d7d25b3dcf436a22db5504/model.safetensors'
 mkdir -p backend/models/ai-image/runC/checkpoints backend/models/ai-image-siglip
 curl -fL -o backend/models/ai-image/runC/checkpoints/best.pt 'https://huggingface.co/husseinelsaadi/aidetect-vit-b16/resolve/main/runC/checkpoints/best.pt'
-curl -fL -o backend/models/ai-image-siglip/model.safetensors 'https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/60e8240691695b3c4b0e57f8470e4f96c1f1a069/model.safetensors'
+curl -fL -o backend/models/ai-image-siglip/model.safetensors 'https://huggingface.co/Ateeqq/ai-vs-human-image-detector/resolve/60e82406916921b823616bee33397baab38af3f0/model.safetensors'
 .venv/bin/uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
