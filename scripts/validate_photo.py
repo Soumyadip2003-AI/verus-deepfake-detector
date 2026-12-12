@@ -20,7 +20,8 @@ TEST_ERROR_UPPER = 0.10
 MIN_COVERAGE = 0.20
 VERSION = 1
 FIELDS = ("path", "label", "split", "group", "source", "fake_score",
-          "model_sha256", "photo_pipeline_sha256", "photo_config_sha256")
+          "model_sha256", "photo_pipeline_sha256", "photo_config_sha256",
+          "siglip_model_sha256", "siglip_config_sha256")
 
 
 def score(manifest: Path, root: Path, output: Path) -> None:

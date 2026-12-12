@@ -7,6 +7,7 @@ __pycache__/
 backend/models/gend-clip-l14.safetensors
 backend/models/ai-image/.cache/
 backend/models/ai-image/runC/checkpoints/best.pt
+backend/models/ai-image-siglip/model.safetensors
 datasets/
 evaluation/
 output/
